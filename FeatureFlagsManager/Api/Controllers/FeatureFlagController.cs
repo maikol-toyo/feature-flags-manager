@@ -1,0 +1,88 @@
+﻿using Api.DTOs;
+using Api.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Api.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class FeatureFlagController : ControllerBase
+    {
+        private static readonly List<FeatureFlag> _FeatureFlag = [];
+
+        [HttpGet]
+        public ActionResult<IEnumerable<FlagResponseDto>> GetAll()
+        {
+            var response = _FeatureFlag.Select(f => new FlagResponseDto
+            {
+                Key = f.Key,
+                Description = f.Description,
+                DeploymentPercentage = f.DeploymentPercentage,
+                AllowedUsers = f.AllowedUsers,
+                IsEnabled = f.IsEnabled,
+                CreatedAt = f.CreatedAt,
+            });
+
+            return Ok(response);
+        }
+
+        [HttpGet("{key}")]
+        public ActionResult<FlagResponseDto> Get (string key)
+        {
+            var featureFlag = _FeatureFlag.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+
+            if(key is null)
+            {
+                return NotFound(new { mensaje = $"No existe la clave '{key}'." });
+            }
+
+            return Ok(new FlagResponseDto
+            {
+                Key = featureFlag.Key,
+                Description = featureFlag.Description,
+                DeploymentPercentage = featureFlag.DeploymentPercentage,
+                AllowedUsers = featureFlag.AllowedUsers,
+                IsEnabled = featureFlag.IsEnabled,
+                CreatedAt = featureFlag.CreatedAt
+            });
+        }
+
+        [HttpPost]
+        public ActionResult<FlagResponseDto> Create([FromBody] CreateFlagDto dto)
+        {
+            bool exists = _FeatureFlag.Any(
+                f => f.Key.Equals(dto.Key, StringComparison.OrdinalIgnoreCase));
+
+            if (exists)
+            {
+                return Conflict(new { mensaje = $"La clave '{dto.Key}' ya existe." });
+            }
+
+            var newFlag = new FeatureFlag
+            {
+                Key = dto.Key.Trim().ToUpperInvariant(),
+                Description = dto.Description,
+                DeploymentPercentage = dto.DeploymentPercentage,
+                AllowedUsers = dto.AllowedUsers,
+                IsEnabled = dto.IsEnabled
+            };
+
+            _FeatureFlag.Add(newFlag);
+
+            var response = new FlagResponseDto
+            {
+                Key = newFlag.Key,
+                Description = newFlag.Description,
+                DeploymentPercentage = newFlag.DeploymentPercentage,
+                AllowedUsers = newFlag.AllowedUsers,
+                IsEnabled = newFlag.IsEnabled,
+                CreatedAt = newFlag.CreatedAt
+            };
+
+            return CreatedAtAction(
+                nameof(Get),
+                new { key = newFlag.Key },
+                response);
+        }
+    }
+}
