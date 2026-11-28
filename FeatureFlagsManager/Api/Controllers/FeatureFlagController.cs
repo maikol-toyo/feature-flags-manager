@@ -8,12 +8,12 @@ namespace Api.Controllers
     [Route("api/[controller]")]
     public class FeatureFlagController : ControllerBase
     {
-        private static readonly List<FeatureFlag> _FeatureFlag = [];
+        private static readonly List<FeatureFlag> _featureFlags= [];
 
         [HttpGet]
         public ActionResult<IEnumerable<FlagResponseDto>> GetAll()
         {
-            var response = _FeatureFlag.Select(f => new FlagResponseDto
+            var response = _featureFlags.Select(f => new FlagResponseDto
             {
                 Key = f.Key,
                 Description = f.Description,
@@ -29,9 +29,9 @@ namespace Api.Controllers
         [HttpGet("{key}")]
         public ActionResult<FlagResponseDto> Get (string key)
         {
-            var featureFlag = _FeatureFlag.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+            var featureFlag = _featureFlags.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
 
-            if(key is null)
+            if(featureFlag is null)
             {
                 return NotFound(new { mensaje = $"No existe la clave '{key}'." });
             }
@@ -50,7 +50,7 @@ namespace Api.Controllers
         [HttpPost]
         public ActionResult<FlagResponseDto> Create([FromBody] CreateFlagDto dto)
         {
-            bool exists = _FeatureFlag.Any(
+            bool exists = _featureFlags.Any(
                 f => f.Key.Equals(dto.Key, StringComparison.OrdinalIgnoreCase));
 
             if (exists)
@@ -67,7 +67,7 @@ namespace Api.Controllers
                 IsEnabled = dto.IsEnabled
             };
 
-            _FeatureFlag.Add(newFlag);
+            _featureFlags.Add(newFlag);
 
             var response = new FlagResponseDto
             {

@@ -12,7 +12,7 @@ namespace Api.DTOs
         public string Description { get; init; } = string.Empty;
 
 
-        [Range(1, 100, ErrorMessage = "Percentage should be set between 1 and 100")]
+        [Range(0, 100, ErrorMessage = "Percentage should be set between 1 and 100")]
         public int DeploymentPercentage { get; init; }
 
         public List<string> AllowedUsers { get; init; } = [];
