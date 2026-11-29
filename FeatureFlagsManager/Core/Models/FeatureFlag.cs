@@ -1,4 +1,4 @@
-﻿namespace Api.Models
+﻿namespace Core.Models
 {
     public class FeatureFlag
     {
