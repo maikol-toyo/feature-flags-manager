@@ -11,9 +11,9 @@ namespace Api.Controllers
         private static readonly List<FeatureFlag> _featureFlags= [];
 
         [HttpGet]
-        public ActionResult<IEnumerable<FlagResponseDto>> GetAll()
+        public ActionResult<IEnumerable<FeatureFlagResponseDTO>> GetAll()
         {
-            var response = _featureFlags.Select(f => new FlagResponseDto
+            var response = _featureFlags.Select(f => new FeatureFlagResponseDTO
             {
                 Key = f.Key,
                 Description = f.Description,
@@ -27,7 +27,7 @@ namespace Api.Controllers
         }
 
         [HttpGet("{key}")]
-        public ActionResult<FlagResponseDto> Get (string key)
+        public ActionResult<FeatureFlagResponseDTO> Get (string key)
         {
             var featureFlag = _featureFlags.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
 
@@ -36,7 +36,7 @@ namespace Api.Controllers
                 return NotFound(new { mensaje = $"No existe la clave '{key}'." });
             }
 
-            return Ok(new FlagResponseDto
+            return Ok(new FeatureFlagResponseDTO
             {
                 Key = featureFlag.Key,
                 Description = featureFlag.Description,
@@ -48,7 +48,7 @@ namespace Api.Controllers
         }
 
         [HttpPost]
-        public ActionResult<FlagResponseDto> Create([FromBody] CreateFlagDto dto)
+        public ActionResult<FeatureFlagResponseDTO> Create([FromBody] CreateFeatureFlagDTO dto)
         {
             bool exists = _featureFlags.Any(
                 f => f.Key.Equals(dto.Key, StringComparison.OrdinalIgnoreCase));
@@ -69,7 +69,7 @@ namespace Api.Controllers
 
             _featureFlags.Add(newFlag);
 
-            var response = new FlagResponseDto
+            var response = new FeatureFlagResponseDTO
             {
                 Key = newFlag.Key,
                 Description = newFlag.Description,

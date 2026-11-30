@@ -1,6 +1,6 @@
 ﻿namespace Core.DTOs
 {
-    public record FlagResponseDto
+    public record FeatureFlagResponseDTO
     {
         public string Key { get; init; } = string.Empty;
         public string Description { get; init; } = string.Empty;

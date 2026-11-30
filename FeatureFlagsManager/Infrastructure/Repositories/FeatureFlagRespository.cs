@@ -2,11 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Core.DTOs;
+using Core.Interfaces;
 
 namespace Infrastructure.Repositories
 {
-    public class FeatureFlagRespository
+    public class FeatureFlagRespository : IFeatureFlagRepository
     {
         private readonly List<FeatureFlag> _featureFlags = [];
 
@@ -20,21 +20,26 @@ namespace Infrastructure.Repositories
             return _featureFlags.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
         }
 
-        public void Create(CreateFeatureFlagDTO dto)
+        public void Create(FeatureFlag dto)
         {
             _featureFlags.Add(dto);
         }
 
-        public FeatureFlag Update(FeatureFlag dto)
+        public void Update(FeatureFlag dto)
         {
             var index = _featureFlags.FindIndex(f => f.Key.Equals(dto.Key, StringComparison.OrdinalIgnoreCase));
 
             if(index != -1)
             {
-                return _featureFlags[index] = dto;
+                _featureFlags[index] = dto;
             }
         }
 
-        //TODO delete method
+        public bool Delete(string key)
+        {
+            var flag = Get(key);
+
+            return flag is not null && _featureFlags.Remove(flag);
+        }
     }
 }

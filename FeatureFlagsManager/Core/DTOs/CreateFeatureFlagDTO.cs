@@ -2,7 +2,7 @@
 
 namespace Core.DTOs
 {
-    public record CreateFlagDto
+    public record CreateFeatureFlagDTO
     {
         [Required(ErrorMessage = "You must introduce a key value")]
         [StringLength(30, MinimumLength = 3)]
