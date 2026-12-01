@@ -15,23 +15,28 @@ namespace Infrastructure.Repositories
             return _featureFlags;
         }
 
+        public void Add(FeatureFlag model)
+        {
+            _featureFlags.Add(model);
+        }
+
         public FeatureFlag? Get(string key)
         {
             return _featureFlags.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
         }
 
-        public void Create(FeatureFlag dto)
+        public void Create(FeatureFlag model)
         {
-            _featureFlags.Add(dto);
+            _featureFlags.Add(model);
         }
 
-        public void Update(FeatureFlag dto)
+        public void Update(FeatureFlag model)
         {
-            var index = _featureFlags.FindIndex(f => f.Key.Equals(dto.Key, StringComparison.OrdinalIgnoreCase));
+            var index = _featureFlags.FindIndex(f => f.Key.Equals(model.Key, StringComparison.OrdinalIgnoreCase));
 
             if(index != -1)
             {
-                _featureFlags[index] = dto;
+                _featureFlags[index] = model;
             }
         }
 
