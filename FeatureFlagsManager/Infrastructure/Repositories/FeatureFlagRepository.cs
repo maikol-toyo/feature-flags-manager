@@ -6,7 +6,7 @@ using Core.Interfaces;
 
 namespace Infrastructure.Repositories
 {
-    public class FeatureFlagRespository : IFeatureFlagRepository
+    public class FeatureFlagRepository : IFeatureFlagRepository
     {
         private readonly List<FeatureFlag> _featureFlags = [];
 
@@ -23,11 +23,6 @@ namespace Infrastructure.Repositories
         public FeatureFlag? Get(string key)
         {
             return _featureFlags.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
-        }
-
-        public void Create(FeatureFlag model)
-        {
-            _featureFlags.Add(model);
         }
 
         public void Update(FeatureFlag model)

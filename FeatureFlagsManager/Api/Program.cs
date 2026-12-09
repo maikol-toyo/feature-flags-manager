@@ -1,3 +1,6 @@
+using Infrastructure.Repositories;
+using Core.Services;
+using Core.Interfaces;
 
 namespace Api
 {
@@ -12,6 +15,8 @@ namespace Api
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+            builder.Services.AddSingleton<IFeatureFlagRepository, FeatureFlagRepository>();
+            builder.Services.AddScoped<IFeatureFlagService, FeatureFlagService>();
 
             var app = builder.Build();
 

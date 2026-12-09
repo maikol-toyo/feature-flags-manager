@@ -10,7 +10,6 @@ namespace Core.Interfaces
         IEnumerable<FeatureFlag> GetAll();
         FeatureFlag? Get(string key);
         void Add(FeatureFlag model);
-        void Create(FeatureFlag model);
         void Update(FeatureFlag model);
         bool Delete(string model);
     }
