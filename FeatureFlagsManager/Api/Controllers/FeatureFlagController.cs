@@ -1,6 +1,7 @@
 ﻿using Core.DTOs;
-using Core.Models;
 using Microsoft.AspNetCore.Mvc;
+using Core.Services;
+using Core.Interfaces;
 
 namespace Api.Controllers
 {
@@ -8,81 +9,61 @@ namespace Api.Controllers
     [Route("api/[controller]")]
     public class FeatureFlagController : ControllerBase
     {
-        private static readonly List<FeatureFlag> _featureFlags= [];
+        private readonly IFeatureFlagService _service;
+
+        public FeatureFlagController(FeatureFlagService service)
+        {
+            _service = service;
+        }
 
         [HttpGet]
         public ActionResult<IEnumerable<FeatureFlagResponseDTO>> GetAll()
         {
-            var response = _featureFlags.Select(f => new FeatureFlagResponseDTO
-            {
-                Key = f.Key,
-                Description = f.Description,
-                DeploymentPercentage = f.DeploymentPercentage,
-                AllowedUsers = f.AllowedUsers,
-                IsEnabled = f.IsEnabled,
-                CreatedAt = f.CreatedAt,
-            });
-
-            return Ok(response);
+            return Ok(_service.GetAll());
         }
 
         [HttpGet("{key}")]
         public ActionResult<FeatureFlagResponseDTO> Get (string key)
         {
-            var featureFlag = _featureFlags.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
-
-            if(featureFlag is null)
-            {
-                return NotFound(new { mensaje = $"No existe la clave '{key}'." });
-            }
-
-            return Ok(new FeatureFlagResponseDTO
-            {
-                Key = featureFlag.Key,
-                Description = featureFlag.Description,
-                DeploymentPercentage = featureFlag.DeploymentPercentage,
-                AllowedUsers = featureFlag.AllowedUsers,
-                IsEnabled = featureFlag.IsEnabled,
-                CreatedAt = featureFlag.CreatedAt
-            });
+            var featureFlag = _service.Get(key);
+            return featureFlag is null 
+                ? NotFound(new {message = $"Feature Flag not found in database"})
+                : Ok(featureFlag);
         }
 
         [HttpPost]
         public ActionResult<FeatureFlagResponseDTO> Create([FromBody] CreateFeatureFlagDTO dto)
         {
-            bool exists = _featureFlags.Any(
-                f => f.Key.Equals(dto.Key, StringComparison.OrdinalIgnoreCase));
+            var created = _service.Create(dto);
 
-            if (exists)
+            if(created is null)
             {
-                return Conflict(new { mensaje = $"La clave '{dto.Key}' ya existe." });
+                return Conflict(new {message = $"Feature Flag '{dto.Key}' already exists" });
             }
-
-            var newFlag = new FeatureFlag
-            {
-                Key = dto.Key.Trim().ToUpperInvariant(),
-                Description = dto.Description,
-                DeploymentPercentage = dto.DeploymentPercentage,
-                AllowedUsers = dto.AllowedUsers,
-                IsEnabled = dto.IsEnabled
-            };
-
-            _featureFlags.Add(newFlag);
-
-            var response = new FeatureFlagResponseDTO
-            {
-                Key = newFlag.Key,
-                Description = newFlag.Description,
-                DeploymentPercentage = newFlag.DeploymentPercentage,
-                AllowedUsers = newFlag.AllowedUsers,
-                IsEnabled = newFlag.IsEnabled,
-                CreatedAt = newFlag.CreatedAt
-            };
 
             return CreatedAtAction(
                 nameof(Get),
-                new { key = newFlag.Key },
-                response);
+                new { key = created.Key },
+                created);
+        }
+
+        [HttpPut]
+        public ActionResult<FeatureFlagResponseDTO> Update([FromBody] string key, UpdateFeatureFlagDTO dto)
+        {
+            var updated = _service.Update(key, dto);
+
+            return updated is null 
+                ? NotFound(new { message = $"Field '{key}' doesnt exists" })
+                : Ok(updated);
+        }
+
+        [HttpDelete]
+        public IActionResult Delete(string key)
+        {
+            var deleted = _service.Delete(key);
+            return deleted is true
+                ? NoContent()
+                : NotFound(new { message = $"Field '{key}' doesnt exists" });
         }
     }
 }
