@@ -71,16 +71,16 @@ namespace Core.Services
             return _repository.Delete(key);
         }
 
-        private FeatureFlagResponseDTO MapResponse(FeatureFlag dto)
+        private static FeatureFlagResponseDTO MapResponse(FeatureFlag flag)
         {
             return new()
             {
-                Key = dto.Key,
-                Description = dto.Description,
-                DeploymentPercentage = dto.DeploymentPercentage,
-                AllowedUsers = dto.AllowedUsers,
-                IsEnabled = dto.IsEnabled,
-                CreatedAt = dto.CreatedAt
+                Key = flag.Key,
+                Description = flag.Description,
+                DeploymentPercentage = flag.DeploymentPercentage,
+                AllowedUsers = flag.AllowedUsers,
+                IsEnabled = flag.IsEnabled,
+                CreatedAt = flag.CreatedAt
             };
         }
     }
