@@ -11,7 +11,7 @@ namespace Api.Controllers
     {
         private readonly IFeatureFlagService _service;
 
-        public FeatureFlagController(FeatureFlagService service)
+        public FeatureFlagController(IFeatureFlagService service)
         {
             _service = service;
         }
@@ -27,7 +27,7 @@ namespace Api.Controllers
         {
             var featureFlag = _service.Get(key);
             return featureFlag is null 
-                ? NotFound(new {message = $"Feature Flag not found in database"})
+                ? NotFound(new {message = $"Feature Flag '{key}' doesnt exists"})
                 : Ok(featureFlag);
         }
 
@@ -47,23 +47,23 @@ namespace Api.Controllers
                 created);
         }
 
-        [HttpPut]
-        public ActionResult<FeatureFlagResponseDTO> Update([FromBody] string key, UpdateFeatureFlagDTO dto)
+        [HttpPut("{key}")]
+        public ActionResult<FeatureFlagResponseDTO> Update(string key,[FromBody] UpdateFeatureFlagDTO dto)
         {
             var updated = _service.Update(key, dto);
 
             return updated is null 
-                ? NotFound(new { message = $"Field '{key}' doesnt exists" })
+                ? NotFound(new { message = $"Feature Flag '{key}' doesnt exists" })
                 : Ok(updated);
         }
 
-        [HttpDelete]
+        [HttpDelete("{key}")]
         public IActionResult Delete(string key)
         {
             var deleted = _service.Delete(key);
-            return deleted is true
+            return deleted
                 ? NoContent()
-                : NotFound(new { message = $"Field '{key}' doesnt exists" });
+                : NotFound(new { message = $"Feature Flag '{key}' doesnt exists" });
         }
     }
 }
