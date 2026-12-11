@@ -1,6 +1,5 @@
 ﻿using Core.DTOs;
 using Microsoft.AspNetCore.Mvc;
-using Core.Services;
 using Core.Interfaces;
 
 namespace Api.Controllers
