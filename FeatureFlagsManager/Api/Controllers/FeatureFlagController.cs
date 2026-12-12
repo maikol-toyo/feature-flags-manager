@@ -64,5 +64,20 @@ namespace Api.Controllers
                 ? NoContent()
                 : NotFound(new { message = $"Feature Flag '{key}' doesnt exists" });
         }
+
+        [HttpGet("{key}/evaluate")]
+        public ActionResult<EvaluateFlagResponseDTO> Evaluate(string key, [FromQuery] string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return BadRequest(new { message = "The 'userId' query parameter is required." });
+            }
+
+            var result = _service.Evaluate(key, userId);
+
+            return result is null
+                ? NotFound(new { message = $"Feature Flag '{key}' doesn't exist." })
+                : Ok(result);
+        }
     }
 }

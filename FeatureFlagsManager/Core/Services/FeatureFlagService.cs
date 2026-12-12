@@ -1,8 +1,7 @@
 ﻿using Core.DTOs;
 using Core.Interfaces;
 using Core.Models;
-using System;
-using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Core.Services
@@ -82,6 +81,68 @@ namespace Core.Services
                 IsEnabled = flag.IsEnabled,
                 CreatedAt = flag.CreatedAt
             };
+        }
+
+        public EvaluateFlagResponseDTO? Evaluate(string key, string userId)
+        {
+            var flag = _repository.Get(key);
+            if (flag is null)
+            {
+                return null;
+            }
+
+            var normalizedUser = userId.Trim();
+
+            if (!flag.IsEnabled)
+            {
+                return new EvaluateFlagResponseDTO
+                {
+                    Key = flag.Key,
+                    UserId = normalizedUser,
+                    IsEnabled = false,
+                    Reason = "Disabled",
+                    Bucket = null,
+                    DeploymentPercentage = flag.DeploymentPercentage
+                };
+            }
+
+            bool isWhitelisted = flag.AllowedUsers.Any(
+                u => u.Trim().Equals(normalizedUser, StringComparison.OrdinalIgnoreCase));
+
+            if (isWhitelisted)
+            {
+                return new EvaluateFlagResponseDTO
+                {
+                    Key = flag.Key,
+                    UserId = normalizedUser,
+                    IsEnabled = true,
+                    Reason = "Whitelisted",
+                    Bucket = null,
+                    DeploymentPercentage = flag.DeploymentPercentage
+                };
+            }
+
+            int bucket = ComputeBucket(flag.Key, normalizedUser);
+            bool enabledByPercentage = bucket < flag.DeploymentPercentage;
+
+            return new EvaluateFlagResponseDTO
+            {
+                Key = flag.Key,
+                UserId = normalizedUser,
+                IsEnabled = enabledByPercentage,
+                Reason = "PercentageRollout",
+                Bucket = bucket,
+                DeploymentPercentage = flag.DeploymentPercentage
+            };
+        }
+
+        private static int ComputeBucket(string flagKey, string userId)
+        {
+            var input = $"{flagKey.Trim().ToUpperInvariant()}:{userId.ToLowerInvariant()}";
+            byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
+            uint hashNumber = BitConverter.ToUInt32(hashBytes, 0);
+
+            return (int)(hashNumber % 100);
         }
     }
 }

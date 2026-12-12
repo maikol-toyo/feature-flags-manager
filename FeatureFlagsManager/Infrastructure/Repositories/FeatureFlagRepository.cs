@@ -1,45 +1,53 @@
-﻿using Core.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Core.Interfaces;
+﻿using Core.Interfaces;
+using Core.Models;
+using Infrastructure.Data;
 
 namespace Infrastructure.Repositories
 {
     public class FeatureFlagRepository : IFeatureFlagRepository
     {
-        private readonly List<FeatureFlag> _featureFlags = [];
+        private readonly AppDbContext _context;
+
+        public FeatureFlagRepository(AppDbContext context)
+        {
+            _context = context;
+        }
 
         public IEnumerable<FeatureFlag> GetAll()
         {
-            return _featureFlags;
-        }
-
-        public void Add(FeatureFlag model)
-        {
-            _featureFlags.Add(model);
+            return _context.FeatureFlags.ToList();
         }
 
         public FeatureFlag? Get(string key)
         {
-            return _featureFlags.FirstOrDefault(f => f.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+            var normalizedKey = key.Trim().ToUpperInvariant();
+            return _context.FeatureFlags
+                .FirstOrDefault(f => f.Key.ToUpper() == normalizedKey);
+        }
+
+        public void Add(FeatureFlag model)
+        {
+            _context.FeatureFlags.Add(model);
+            _context.SaveChanges();
         }
 
         public void Update(FeatureFlag model)
         {
-            var index = _featureFlags.FindIndex(f => f.Key.Equals(model.Key, StringComparison.OrdinalIgnoreCase));
-
-            if(index != -1)
-            {
-                _featureFlags[index] = model;
-            }
+            _context.FeatureFlags.Update(model);
+            _context.SaveChanges();
         }
 
         public bool Delete(string key)
         {
             var flag = Get(key);
+            if (flag is null)
+            {
+                return false;
+            }
 
-            return flag is not null && _featureFlags.Remove(flag);
+            _context.FeatureFlags.Remove(flag);
+            _context.SaveChanges();
+            return true;
         }
     }
 }
