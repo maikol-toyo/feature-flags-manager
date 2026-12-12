@@ -16,11 +16,10 @@ interface FlagListProps {
   loading: boolean;
   togglingKey: string | null;
   deletingKey: string | null;
-  selectedSimulatorKey: string;
   onToggle: (flag: FeatureFlag) => void;
   onEdit: (flag: FeatureFlag) => void;
   onDelete: (key: string) => void;
-  onSelectForSimulator: (key: string) => void;
+  onSimulate: (key: string) => void;
   onOpenCreate: () => void;
 }
 
@@ -29,11 +28,10 @@ export function FlagList({
   loading,
   togglingKey,
   deletingKey,
-  selectedSimulatorKey,
   onToggle,
   onEdit,
   onDelete,
-  onSelectForSimulator,
+  onSimulate,
   onOpenCreate,
 }: FlagListProps) {
   const [search, setSearch] = useState('');
@@ -114,14 +112,11 @@ export function FlagList({
             const isToggling = togglingKey === flag.key;
             const isDeleting = deletingKey === flag.key;
             const isConfirmingDelete = confirmDeleteKey === flag.key;
-            const isSelectedInSim = selectedSimulatorKey === flag.key;
 
             return (
               <div
                 key={flag.key}
-                className={`p-5 transition-colors ${
-                  isSelectedInSim ? 'bg-indigo-50/40' : 'hover:bg-slate-50/80'
-                }`}
+                className="p-5 transition-colors hover:bg-slate-50/80"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 flex-1 space-y-2">
@@ -143,11 +138,6 @@ export function FlagList({
                         />
                         {flag.isEnabled ? 'Activo' : 'Desactivado'}
                       </span>
-                      {isSelectedInSim && (
-                        <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                          En simulador
-                        </span>
-                      )}
                     </div>
 
                     <p className="text-sm text-slate-600">
@@ -233,12 +223,12 @@ export function FlagList({
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => onSelectForSimulator(flag.key)}
-                        title="Probar en el simulador"
+                        onClick={() => onSimulate(flag.key)}
+                        title="Abrir en el simulador"
                         className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
                       >
                         <FlaskConical className="h-3.5 w-3.5" />
-                        Probar
+                        Simular
                       </button>
 
                       <button
