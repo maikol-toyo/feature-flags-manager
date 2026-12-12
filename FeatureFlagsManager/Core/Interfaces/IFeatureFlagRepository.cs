@@ -1,7 +1,4 @@
 ﻿using Core.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Core.Interfaces
 {
@@ -11,6 +8,6 @@ namespace Core.Interfaces
         FeatureFlag? Get(string key);
         void Add(FeatureFlag model);
         void Update(FeatureFlag model);
-        bool Delete(string model);
+        bool Delete(string key);
     }
 }

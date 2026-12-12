@@ -1,17 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.ComponentModel.DataAnnotations;
-
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Core.DTOs
 {
-    public class UpdateFeatureFlagDTO
+    public record UpdateFeatureFlagDTO
     {
-        [StringLength(50, MinimumLength = 10)]
+        [StringLength(200, ErrorMessage = "Description cannot exceed 200 characters")]
         public string Description { get; init; } = string.Empty;
 
-        [Range(0, 100, ErrorMessage = "Percentage should be set between 1 and 100")]
+        [Range(0, 100, ErrorMessage = "Percentage should be set between 0 and 100")]
         public int DeploymentPercentage { get; init; }
 
         public List<string> AllowedUsers { get; init; } = [];

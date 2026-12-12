@@ -1,6 +1,5 @@
 ﻿using Core.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace Infrastructure.Data
 {
@@ -21,6 +20,9 @@ namespace Infrastructure.Data
                 entity.Property(f => f.Key)
                       .IsRequired()
                       .HasMaxLength(50);
+
+                entity.Property(f => f.Description)
+                      .HasMaxLength(200);
 
                 entity.HasIndex(f => f.Key)
                       .IsUnique();

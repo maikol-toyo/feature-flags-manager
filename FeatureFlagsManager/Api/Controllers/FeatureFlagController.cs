@@ -22,11 +22,11 @@ namespace Api.Controllers
         }
 
         [HttpGet("{key}")]
-        public ActionResult<FeatureFlagResponseDTO> Get (string key)
+        public ActionResult<FeatureFlagResponseDTO> Get(string key)
         {
             var featureFlag = _service.Get(key);
-            return featureFlag is null 
-                ? NotFound(new {message = $"Feature Flag '{key}' doesnt exists"})
+            return featureFlag is null
+                ? NotFound(new { message = $"Feature Flag '{key}' doesn't exist." })
                 : Ok(featureFlag);
         }
 
@@ -35,9 +35,9 @@ namespace Api.Controllers
         {
             var created = _service.Create(dto);
 
-            if(created is null)
+            if (created is null)
             {
-                return Conflict(new {message = $"Feature Flag '{dto.Key}' already exists" });
+                return Conflict(new { message = $"Feature Flag '{dto.Key.Trim().ToUpperInvariant()}' already exists." });
             }
 
             return CreatedAtAction(
@@ -47,12 +47,12 @@ namespace Api.Controllers
         }
 
         [HttpPut("{key}")]
-        public ActionResult<FeatureFlagResponseDTO> Update(string key,[FromBody] UpdateFeatureFlagDTO dto)
+        public ActionResult<FeatureFlagResponseDTO> Update(string key, [FromBody] UpdateFeatureFlagDTO dto)
         {
             var updated = _service.Update(key, dto);
 
-            return updated is null 
-                ? NotFound(new { message = $"Feature Flag '{key}' doesnt exists" })
+            return updated is null
+                ? NotFound(new { message = $"Feature Flag '{key}' doesn't exist." })
                 : Ok(updated);
         }
 
@@ -62,11 +62,11 @@ namespace Api.Controllers
             var deleted = _service.Delete(key);
             return deleted
                 ? NoContent()
-                : NotFound(new { message = $"Feature Flag '{key}' doesnt exists" });
+                : NotFound(new { message = $"Feature Flag '{key}' doesn't exist." });
         }
 
         [HttpGet("{key}/evaluate")]
-        public ActionResult<EvaluateFlagResponseDTO> Evaluate(string key, [FromQuery] string userId)
+        public ActionResult<EvaluateFlagResponseDTO> Evaluate(string key, [FromQuery] string? userId)
         {
             if (string.IsNullOrWhiteSpace(userId))
             {

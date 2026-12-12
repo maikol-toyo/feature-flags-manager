@@ -15,7 +15,9 @@ namespace Infrastructure.Repositories
 
         public IEnumerable<FeatureFlag> GetAll()
         {
-            return _context.FeatureFlags.ToList();
+            return _context.FeatureFlags
+                .OrderBy(f => f.CreatedAt)
+                .ToList();
         }
 
         public FeatureFlag? Get(string key)

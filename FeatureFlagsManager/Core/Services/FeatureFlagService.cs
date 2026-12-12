@@ -30,7 +30,7 @@ namespace Core.Services
         {
             var normalizedKey = dto.Key.Trim().ToUpperInvariant();
 
-            if(_repository.Get(normalizedKey) is not null)
+            if (_repository.Get(normalizedKey) is not null)
             {
                 return null;
             }
@@ -38,9 +38,9 @@ namespace Core.Services
             var newFlag = new FeatureFlag
             {
                 Key = normalizedKey,
-                Description = dto.Description,
+                Description = dto.Description?.Trim() ?? string.Empty,
                 DeploymentPercentage = dto.DeploymentPercentage,
-                AllowedUsers = dto.AllowedUsers,
+                AllowedUsers = NormalizeUsers(dto.AllowedUsers),
                 IsEnabled = dto.IsEnabled
             };
 
@@ -51,18 +51,32 @@ namespace Core.Services
         public FeatureFlagResponseDTO? Update(string key, UpdateFeatureFlagDTO dto)
         {
             var flag = _repository.Get(key);
-            if(flag is null)
+            if (flag is null)
             {
                 return null;
             }
 
-            flag.Description = dto.Description;
+            flag.Description = dto.Description?.Trim() ?? string.Empty;
             flag.DeploymentPercentage = dto.DeploymentPercentage;
-            flag.AllowedUsers = dto.AllowedUsers;
+            flag.AllowedUsers = NormalizeUsers(dto.AllowedUsers);
             flag.IsEnabled = dto.IsEnabled;
 
             _repository.Update(flag);
             return MapResponse(flag);
+        }
+
+        private static List<string> NormalizeUsers(List<string>? users)
+        {
+            if (users is null || users.Count == 0)
+            {
+                return [];
+            }
+
+            return users
+                .Select(u => u.Trim())
+                .Where(u => !string.IsNullOrWhiteSpace(u))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         public bool Delete(string key)
