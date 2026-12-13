@@ -59,6 +59,10 @@ namespace Api
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
+                app.UseSwaggerUI(options =>
+                {
+                    options.SwaggerEndpoint("/openapi/v1.json", "Feature Flags Manager API v1");
+                });
             }
 
             app.UseCors("AllowFrontend");
