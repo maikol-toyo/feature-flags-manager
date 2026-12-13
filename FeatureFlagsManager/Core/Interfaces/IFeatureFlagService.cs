@@ -4,11 +4,11 @@ namespace Core.Interfaces
 {
     public interface IFeatureFlagService
     {
-        IEnumerable<FeatureFlagResponseDTO> GetAll();
-        FeatureFlagResponseDTO? Get(string key);
-        FeatureFlagResponseDTO? Create(CreateFeatureFlagDTO dto);
-        FeatureFlagResponseDTO? Update(string key, UpdateFeatureFlagDTO dto);
-        bool Delete(string key);
-        EvaluateFlagResponseDTO? Evaluate(string key, string userId);
+        Task<IEnumerable<FeatureFlagResponseDTO>> GetAll();
+        Task<FeatureFlagResponseDTO?> Get(string key);
+        Task<FeatureFlagResponseDTO?> Create(CreateFeatureFlagDTO dto);
+        Task<FeatureFlagResponseDTO?> Update(string key, UpdateFeatureFlagDTO dto);
+        Task<bool> Delete(string key);
+        Task<EvaluateFlagResponseDTO?> Evaluate(string key, string userId);
     }
 }

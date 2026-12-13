@@ -16,24 +16,24 @@ namespace Api.Controllers
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<FeatureFlagResponseDTO>> GetAll()
+        public async Task<ActionResult<IEnumerable<FeatureFlagResponseDTO>>> GetAll()
         {
-            return Ok(_service.GetAll());
+            return Ok(await _service.GetAll());
         }
 
         [HttpGet("{key}")]
-        public ActionResult<FeatureFlagResponseDTO> Get(string key)
+        public async Task<ActionResult<FeatureFlagResponseDTO>> Get(string key)
         {
-            var featureFlag = _service.Get(key);
+            var featureFlag = await _service.Get(key);
             return featureFlag is null
                 ? NotFound(new { message = $"Feature Flag '{key}' doesn't exist." })
                 : Ok(featureFlag);
         }
 
         [HttpPost]
-        public ActionResult<FeatureFlagResponseDTO> Create([FromBody] CreateFeatureFlagDTO dto)
+        public async Task<ActionResult<FeatureFlagResponseDTO>> Create([FromBody] CreateFeatureFlagDTO dto)
         {
-            var created = _service.Create(dto);
+            var created = await _service.Create(dto);
 
             if (created is null)
             {
@@ -47,9 +47,9 @@ namespace Api.Controllers
         }
 
         [HttpPut("{key}")]
-        public ActionResult<FeatureFlagResponseDTO> Update(string key, [FromBody] UpdateFeatureFlagDTO dto)
+        public async Task<ActionResult<FeatureFlagResponseDTO>> Update(string key, [FromBody] UpdateFeatureFlagDTO dto)
         {
-            var updated = _service.Update(key, dto);
+            var updated = await _service.Update(key, dto);
 
             return updated is null
                 ? NotFound(new { message = $"Feature Flag '{key}' doesn't exist." })
@@ -57,23 +57,23 @@ namespace Api.Controllers
         }
 
         [HttpDelete("{key}")]
-        public IActionResult Delete(string key)
+        public async Task<IActionResult> Delete(string key)
         {
-            var deleted = _service.Delete(key);
+            var deleted = await _service.Delete(key);
             return deleted
                 ? NoContent()
                 : NotFound(new { message = $"Feature Flag '{key}' doesn't exist." });
         }
 
         [HttpGet("{key}/evaluate")]
-        public ActionResult<EvaluateFlagResponseDTO> Evaluate(string key, [FromQuery] string? userId)
+        public async Task<ActionResult<EvaluateFlagResponseDTO>> Evaluate(string key, [FromQuery] string? userId)
         {
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return BadRequest(new { message = "The 'userId' query parameter is required." });
             }
 
-            var result = _service.Evaluate(key, userId);
+            var result = await _service.Evaluate(key, userId);
 
             return result is null
                 ? NotFound(new { message = $"Feature Flag '{key}' doesn't exist." })

@@ -15,22 +15,23 @@ namespace Core.Services
             _repository = repository;
         }
 
-        public IEnumerable<FeatureFlagResponseDTO> GetAll()
+        public async Task<IEnumerable<FeatureFlagResponseDTO>> GetAll()
         {
-            return _repository.GetAll().Select(MapResponse);
+            var flags = await _repository.GetAll();
+            return flags.Select(MapResponse);
         }
 
-        public FeatureFlagResponseDTO? Get(string key)
+        public async Task<FeatureFlagResponseDTO?> Get(string key)
         {
-            var flag = _repository.Get(key);
+            var flag = await _repository.Get(key);
             return flag is null ? null : MapResponse(flag);
         }
 
-        public FeatureFlagResponseDTO? Create(CreateFeatureFlagDTO dto)
+        public async Task<FeatureFlagResponseDTO?> Create(CreateFeatureFlagDTO dto)
         {
             var normalizedKey = dto.Key.Trim().ToUpperInvariant();
 
-            if (_repository.Get(normalizedKey) is not null)
+            if (await _repository.Get(normalizedKey) is not null)
             {
                 return null;
             }
@@ -44,13 +45,13 @@ namespace Core.Services
                 IsEnabled = dto.IsEnabled
             };
 
-            _repository.Add(newFlag);
+            await _repository.Add(newFlag);
             return MapResponse(newFlag);
         }
 
-        public FeatureFlagResponseDTO? Update(string key, UpdateFeatureFlagDTO dto)
+        public async Task<FeatureFlagResponseDTO?> Update(string key, UpdateFeatureFlagDTO dto)
         {
-            var flag = _repository.Get(key);
+            var flag = await _repository.Get(key);
             if (flag is null)
             {
                 return null;
@@ -61,7 +62,7 @@ namespace Core.Services
             flag.AllowedUsers = NormalizeUsers(dto.AllowedUsers);
             flag.IsEnabled = dto.IsEnabled;
 
-            _repository.Update(flag);
+            await _repository.Update(flag);
             return MapResponse(flag);
         }
 
@@ -79,7 +80,7 @@ namespace Core.Services
                 .ToList();
         }
 
-        public bool Delete(string key)
+        public Task<bool> Delete(string key)
         {
             return _repository.Delete(key);
         }
@@ -97,9 +98,9 @@ namespace Core.Services
             };
         }
 
-        public EvaluateFlagResponseDTO? Evaluate(string key, string userId)
+        public async Task<EvaluateFlagResponseDTO?> Evaluate(string key, string userId)
         {
-            var flag = _repository.Get(key);
+            var flag = await _repository.Get(key);
             if (flag is null)
             {
                 return null;

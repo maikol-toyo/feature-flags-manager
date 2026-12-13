@@ -4,10 +4,10 @@ namespace Core.Interfaces
 {
     public interface IFeatureFlagRepository
     {
-        IEnumerable<FeatureFlag> GetAll();
-        FeatureFlag? Get(string key);
-        void Add(FeatureFlag model);
-        void Update(FeatureFlag model);
-        bool Delete(string key);
+        Task<IEnumerable<FeatureFlag>> GetAll();
+        Task<FeatureFlag?> Get(string key);
+        Task Add(FeatureFlag model);
+        Task Update(FeatureFlag model);
+        Task<bool> Delete(string key);
     }
 }
