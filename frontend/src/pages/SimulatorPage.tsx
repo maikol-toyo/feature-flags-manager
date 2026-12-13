@@ -21,6 +21,8 @@ interface DemoPreset {
   hint: string;
 }
 
+const PREDEFINED_USERS = ['ana_dev', 'carlos_99', 'sofia_22'];
+
 function getSuggestedUsers(flag: FeatureFlag | undefined): DemoPreset[] {
   if (!flag) return [];
 
@@ -31,35 +33,20 @@ function getSuggestedUsers(flag: FeatureFlag | undefined): DemoPreset[] {
       { userId: 'sofia_22', hint: 'bucket 69' },
     ];
   }
-  if (flag.key === 'NEW_CHECKOUT_UI') {
-    return [
-      { userId: 'qa_tester', hint: 'whitelist' },
-      { userId: 'elena_05', hint: 'bucket 30' },
-      { userId: 'carlos_99', hint: 'bucket 86' },
-    ];
-  }
-  if (flag.key === 'BETA_AI_ASSISTANT') {
-    return [
-      { userId: 'maria_beta', hint: 'whitelist' },
-      { userId: 'carlos_99', hint: 'fuera de whitelist' },
-    ];
-  }
-  if (flag.key === 'BLACK_FRIDAY_BANNER') {
-    return [
-      { userId: 'admin_01', hint: 'kill-switch' },
-      { userId: 'carlos_99', hint: 'kill-switch' },
-    ];
-  }
 
-  const presets: DemoPreset[] = [];
-  for (const user of flag.allowedUsers.slice(0, 2)) {
-    presets.push({ userId: user, hint: 'whitelist' });
-  }
-  presets.push(
-    { userId: 'carlos_99', hint: 'prueba' },
-    { userId: 'sofia_22', hint: 'prueba' },
-  );
-  return presets;
+  return PREDEFINED_USERS.map((userId) => {
+    const isWhitelisted = flag.allowedUsers.some(
+      (u) => u.trim().toLowerCase() === userId.toLowerCase(),
+    );
+    return {
+      userId,
+      hint: !flag.isEnabled
+        ? 'desactivado'
+        : isWhitelisted
+          ? 'whitelist'
+          : 'evaluar',
+    };
+  });
 }
 
 function getReasonDetails(reason: string) {

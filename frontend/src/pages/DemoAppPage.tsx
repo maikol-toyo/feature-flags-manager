@@ -80,14 +80,7 @@ const CATALOG: Product[] = [
   },
 ];
 
-const DEMO_USERS = [
-  'ana_dev',
-  'carlos_99',
-  'sofia_22',
-  'qa_tester',
-  'maria_beta',
-  'admin_01',
-];
+const DEMO_USERS = ['ana_dev', 'carlos_99', 'sofia_22'];
 
 const KNOWN_STORE_FLAGS = [
   'DARK_MODE',
