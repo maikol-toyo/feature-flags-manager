@@ -1,0 +1,57 @@
+@startuml
+
+!theme plain
+hide empty members
+hide circle
+skinparam linetype polyline
+skinparam packageStyle rectangle
+skinparam nodesep 60
+skinparam ranksep 60
+top to bottom direction
+
+package "Entorno Cliente" {
+  class Funcionalidad {
+    nombre
+  }
+  class AplicacionCliente {
+    nombre
+  }
+}
+
+package "Configuración del Dominio" {
+  class FeatureFlag {
+    clave
+    descripcion
+    porcentajeDespliegue
+    habilitado
+    fechaCreacion
+  }
+  class Usuario {
+    identificador
+  }
+}
+
+package "Evaluación Determinística" {
+  class Evaluacion {
+    habilitado
+    bucket
+    porcentajeAplicado
+    motivo
+  }
+  enum MotivoEvaluacion {
+    DISABLED
+    WHITELISTED
+    PERCENTAGE_ROLLOUT
+  }
+}
+
+Funcionalidad "1..*" -r-* "1" AplicacionCliente : < integra
+Funcionalidad "0..*" -d- "0..1" FeatureFlag : < controla
+AplicacionCliente "0..*" -d- "0..*" Usuario : atiende >
+FeatureFlag "0..*" o-r- "0..*" Usuario : autoriza en whitelist >
+FeatureFlag "1" -d- "0..*" Evaluacion : < evalúa
+Usuario "1" -d- "0..*" Evaluacion : < aplica a
+AplicacionCliente "0..1" -d- "0..*" Evaluacion : solicita >
+Evaluacion .d.> MotivoEvaluacion : resuelve por
+
+@enduml

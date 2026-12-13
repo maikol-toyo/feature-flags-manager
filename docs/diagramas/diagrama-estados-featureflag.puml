@@ -1,0 +1,34 @@
+@startuml
+
+hide empty description
+top to bottom direction
+skinparam nodesep 60
+skinparam ranksep 70
+
+state Desactivado
+
+state Activo {
+  state SoloWhitelist
+  state DespliegueParcial
+  state DespliegueTotal
+
+  SoloWhitelist --> DespliegueParcial : <sub>sube a 1-99%</sub>
+  DespliegueParcial --> SoloWhitelist : <sub>baja a 0%</sub>
+
+  DespliegueParcial --> DespliegueTotal : <sub>sube a 100%</sub>
+  DespliegueTotal --> DespliegueParcial : <sub>baja a 1-99%</sub>
+
+  SoloWhitelist --> DespliegueTotal : <sub>salta a 100%</sub>
+  DespliegueTotal --> SoloWhitelist : <sub>restringe a 0%</sub>
+}
+
+[*] --> Desactivado : <sub>crea flag desactivado</sub>
+[*] --> Activo : <sub>crea flag habilitado</sub>\n<sub>(según % inicial)</sub>
+
+Desactivado --> Activo : <sub>activa</sub>\n<sub>(recupera % guardado)</sub>
+Activo --> Desactivado : <sub>desactiva (kill-switch)</sub>
+
+Desactivado --> [*] : <sub>elimina flag</sub>
+Activo --> [*] : <sub>elimina flag</sub>
+
+@enduml

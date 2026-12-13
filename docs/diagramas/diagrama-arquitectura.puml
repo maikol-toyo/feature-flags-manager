@@ -1,0 +1,52 @@
+@startuml
+
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 60
+
+actor "Administrador" as Admin
+actor "Aplicación Cliente\nExterna" as ExternalApp
+
+node "Capa de Presentación — SPA\nReact 19 + TypeScript + Vite (:5173)" {
+  component "Vistas UI\n(/ , /simulator , /demo)" as Views
+  component "FeatureFlagsContext\n(Estado Global)" as Context
+  component "featureFlagApi\n(Fetch async + Promise.all)" as ApiClient
+}
+
+node "Capa de Servicios — API REST\nASP.NET Core (.NET 10 :5125)" {
+  package "Api" {
+    component "FeatureFlagController\n(/api/featureflag · async)" as Controller
+  }
+
+  package "Core" {
+    component "FeatureFlagService\n(Reglas + SHA-256 · async)" as Service
+    component "Modelo FeatureFlag\ny DTOs" as Domain
+  }
+
+  package "Infrastructure" {
+    component "FeatureFlagRepository\n(EF Core Async)" as Repo
+    component "AppDbContext\n(EF Core 10)" as DbCtx
+  }
+}
+
+node "Capa de Persistencia" {
+  database "SQLite\nfeatureflags.db\n(Tabla FeatureFlags)" as DB
+}
+
+Admin --> Views : <sub>interacción web</sub>
+Views --> Context : <sub>estado y acciones</sub>
+Views --> ApiClient : <sub>evaluación directa</sub>
+Context --> ApiClient : <sub>CRUD asíncrono</sub>
+
+ApiClient --> Controller : <sub>HTTP / JSON (REST)</sub>\n<sub>Proxy Vite /api</sub>
+ExternalApp --> Controller : <sub>HTTP / JSON (REST)</sub>\n<sub>GET /{key}/evaluate</sub>
+
+Controller --> Service : <sub>IFeatureFlagService</sub>
+Service --> Domain : <sub>mapeo y validación</sub>
+Service --> Repo : <sub>IFeatureFlagRepository</sub>
+Repo --> DbCtx : <sub>consultas LINQ</sub>
+DbCtx --> DB : <sub>lectura / escritura async</sub>
+
+@enduml

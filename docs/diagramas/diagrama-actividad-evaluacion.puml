@@ -1,0 +1,48 @@
+@startuml
+
+skinparam activityShape roundedBox
+
+|Cliente SPA / App Consumidora|
+start
+:Solicitar evaluación\nGET /api/featureflag/{key}/evaluate?userId={user};
+
+|API REST (.NET 10)|
+if (¿userId presente y no vacío?) then (No)
+  :Devolver 400 Bad Request;
+  |Cliente SPA / App Consumidora|
+  :Mostrar error de parámetro requerido;
+  stop
+else (Sí)
+  |Core & SQLite|
+  :Normalizar clave a mayúsculas\ny consultar SQLite (FirstOrDefaultAsync);
+  if (¿Existe el FeatureFlag?) then (No)
+    |API REST (.NET 10)|
+    :Devolver 404 Not Found;
+    |Cliente SPA / App Consumidora|
+    :Mostrar aviso de flag inexistente;
+    stop
+  else (Sí)
+    |Core & SQLite|
+    :Normalizar userId (Trim);
+    if (¿IsEnabled == false?) then (Sí)
+      :Resultado: habilitado = false\nMotivo = Disabled\nBucket = null;
+    else (No)
+      if (¿userId en AllowedUsers\ncase-insensitive?) then (Sí)
+        :Resultado: habilitado = true\nMotivo = Whitelisted\nBucket = null;
+      else (No)
+        :Calcular SHA-256("KEY:userid");
+        :Obtener bucket = UInt32(hash[0..3]) % 100;
+        :Evaluar habilitado = (bucket < DeploymentPercentage)\nMotivo = PercentageRollout;
+      endif
+    endif
+  endif
+endif
+
+|API REST (.NET 10)|
+:Devolver 200 OK\n(EvaluateFlagResponseDTO);
+
+|Cliente SPA / App Consumidora|
+:Mostrar veredicto en Simulador\no adaptar vistas y tarjetas en NovaShop;
+stop
+
+@enduml
