@@ -27,11 +27,3 @@ Documentación técnica y académica del proyecto **Feature Flags Manager**, org
 | **Diagrama de Actores y Casos de Uso** | [diagrama-casos-uso.puml](diagramas/diagrama-casos-uso.puml) | [diagrama-casos-uso.svg](imagenes/diagrama-casos-uso.svg) | Actores (`Administrador` y `Aplicación Cliente`) y las 10 funcionalidades del sistema con relaciones `«extend»` e `«include»` |
 | **Diagrama Esquemático de Arquitectura** | [diagrama-arquitectura.puml](diagramas/diagrama-arquitectura.puml) | [diagrama-arquitectura.svg](imagenes/diagrama-arquitectura.svg) | Vista distribuida SOA/REST entre SPA React, API .NET 10 (`Api` / `Core` / `Infrastructure`) y base de datos SQLite |
 | **Diagrama de Actividad — Evaluación** | [diagrama-actividad-evaluacion.puml](diagramas/diagrama-actividad-evaluacion.puml) | [diagrama-actividad-evaluacion.svg](imagenes/diagrama-actividad-evaluacion.svg) | Flujo distribuido entre Cliente, API y Core/SQLite aplicando precedencia estricta y *hashing* SHA-256 |
-
----
-
-## Cómo exportar el PDF final
-
-1. Todas las imágenes vectoriales (`.svg`) ya están generadas en `docs/imagenes/` y enlazadas automáticamente en cada capítulo y en la memoria consolidada.
-2. Si modificas algún archivo `.puml` en `docs/diagramas/`, vuelve a exportarlo como `.svg` en `docs/imagenes/` conservando el mismo nombre base.
-3. Abre [memoria-completa.md](memoria-completa.md), completa los nombres de los integrantes en la portada y expórtalo directamente a PDF (por ejemplo, con *Markdown PDF* en VS Code, Pandoc o Typora).
