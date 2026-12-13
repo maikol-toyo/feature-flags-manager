@@ -145,11 +145,7 @@ export function DemoAppPage() {
       const cleaned = targetUser.trim();
       if (!cleaned) return;
 
-      const availableKeys = KNOWN_STORE_FLAGS.filter((key) =>
-        flags.some((f) => f.key === key),
-      );
-
-      if (availableKeys.length === 0) {
+      if (flags.length === 0) {
         setStoreFeatures({});
         return;
       }
@@ -157,12 +153,12 @@ export function DemoAppPage() {
       setEvaluating(true);
       try {
         const entries = await Promise.all(
-          availableKeys.map(async (key) => {
+          flags.map(async (flag) => {
             try {
-              const res = await featureFlagApi.evaluate(key, cleaned);
-              return [key, res.isEnabled] as const;
+              const res = await featureFlagApi.evaluate(flag.key, cleaned);
+              return [flag.key, res.isEnabled] as const;
             } catch {
-              return [key, false] as const;
+              return [flag.key, false] as const;
             }
           }),
         );
@@ -198,6 +194,11 @@ export function DemoAppPage() {
   const hasBlackFriday = storeFeatures['BLACK_FRIDAY_BANNER'] === true;
   const hasExpressCheckout = storeFeatures['NEW_CHECKOUT_UI'] === true;
   const hasAiAssistant = storeFeatures['BETA_AI_ASSISTANT'] === true;
+
+  const knownSet = new Set<string>(KNOWN_STORE_FLAGS);
+  const activeCustomFlags = flags.filter(
+    (flag) => !knownSet.has(flag.key) && storeFeatures[flag.key] === true,
+  );
 
   function handleApplyUser(e: FormEvent) {
     e.preventDefault();
@@ -423,6 +424,46 @@ export function DemoAppPage() {
             </div>
           </div>
         </div>
+
+        {/* Custom Enabled Flags Cards */}
+        {activeCustomFlags.length > 0 && (
+          <div
+            className={`border-b px-6 py-4 ${
+              isDarkMode
+                ? 'border-slate-800 bg-slate-900/40'
+                : 'border-slate-100 bg-indigo-50/40'
+            }`}
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {activeCustomFlags.map((flag) => (
+                <div
+                  key={flag.key}
+                  className={`flex items-start gap-3 rounded-2xl border p-4 transition ${
+                    isDarkMode
+                      ? 'border-indigo-500/30 bg-slate-900 text-slate-100'
+                      : 'border-indigo-200/80 bg-white text-slate-900 shadow-2xs'
+                  }`}
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600/15 text-indigo-500">
+                    <Sparkles className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-sm font-bold">{flag.key}</p>
+                    {flag.description && (
+                      <p
+                        className={`mt-0.5 text-xs leading-relaxed ${
+                          isDarkMode ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
+                        {flag.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Store Body */}
         <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12">
